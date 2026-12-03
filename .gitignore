@@ -1,0 +1,10 @@
+node_modules/
+.git/
+.env
+local.env
+caseTemp.md
+PROMPT.md
+boredom-log.md
+case.old.md
+paper-dolls/
+
