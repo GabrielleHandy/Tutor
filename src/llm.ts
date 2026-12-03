@@ -1,7 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { buildSystemPrompt } from "./prompt";
+import { isValidCaseUpdate } from "./validate";
 
-const client = new Anthropic();
+const client = new Anthropic({
+    maxRetries: 2,
+    timeout: 30_000
+});
 const updateCaseTool:Anthropic.Tool = {
     name: "update_case",
     description: "Update the case.md file with new clues. Only clues backed by a log entry. The content is the full new case.md file, not just the new clues. Only update the case.md file if the content is valid and contains new clues. If the content is invalid or does not contain new clues, do not update the case.md file.",
@@ -37,7 +41,13 @@ export async function reviewFile(filename: string, content: string){
     TOTAL_TOKENS.total += inputTokens + outputTokens;
     let reviewBlock = response.content.filter((b) => b.type === "text").map((b) => b.text).join("\n")
     if(updateContent && updateBlock?.type === "tool_use") {
-        let messages: Anthropic.MessageParam[] = [{ role: "user", content: content }, { role: "assistant", content: response.content }, { role: "user", content: [{ type: "tool_result", tool_use_id: updateBlock?.id, content: "case.md updated" }] }];
+       
+        let isValid = isValidCaseUpdate(updateContent);
+        if(!isValid) {
+            console.warn("The proposed update is invalid. case.md was not updated.");
+            updateContent = undefined;
+        }
+        let messages: Anthropic.MessageParam[] = [{ role: "user", content: content }, { role: "assistant", content: response.content }, { role: "user", content: [{ type: "tool_result", tool_use_id: updateBlock?.id, content: isValid ? "case.md updated" : "Invalid case update", is_error: !isValid }] }];
         
         let fullResponse = await client.messages.create({
         messages: messages,
@@ -57,3 +67,4 @@ export async function reviewFile(filename: string, content: string){
     return { reviewBlock, updateContent }
 
 }
+

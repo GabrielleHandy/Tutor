@@ -42,6 +42,6 @@ npm run typecheck
 ## Roadmap
 
 - **Sprint 1 (Done):** Debounced watcher, modular prompt assembly, tool-use `case.md` updates, concurrency guard + `pending` queue, output guardrails, unit tests, token telemetry.
-- **Sprint 2:** Automated prompt/tool eval suite, API retries & timeouts, `is_error` tool-failure reporting.
+- **Sprint 2 (Done):** Automated prompt/tool eval suite (`npm run eval`, 3/3 pass incl. prompt-injection defense), API retries & timeouts, `is_error` tool-failure reporting.
 - **Sprint 3:** RAG from scratch (repo chunking, embeddings, in-memory cosine similarity, cross-file context injection).
 - **Sprint 4:** Vector DB integration and retrieval benchmarks on a multi-file corpus.
